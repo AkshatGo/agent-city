@@ -1,0 +1,32 @@
+# WhatsApp gateway config (Phase 2)
+# Two supported bridges — pick ONE:
+#
+#   baileys  — personal number, no Meta Business account needed, built-in bridge.
+#              Ban risk for high volume; fine for validation and low volume.
+#   business — WhatsApp Business Cloud API via Meta. Stable path for production;
+#              requires a Meta Business account and a business number.
+#
+# Start on baileys (Phase 2), revisit in Phase 7 if volume/reliability demands.
+
+version: 1
+
+bridge: baileys  # baileys | business
+
+baileys:
+  # QR-code pairing happens on first `hermes gateway setup` run, on the VPS.
+  session_store: ~/.hermes/gateways/whatsapp/session
+  # Keep volume modest while on the personal-number bridge (ban risk).
+  max_outbound_per_hour: 20
+
+business:
+  # Only needed when bridge: business
+  phone_number_id_env: WHATSAPP_PHONE_NUMBER_ID
+  access_token_env: WHATSAPP_ACCESS_TOKEN
+  verify_token_env: WHATSAPP_VERIFY_TOKEN
+
+behavior:
+  # Inbound messages are triaged by the lead-qualifier skill (Phase 4).
+  triage_skill: lead-qualifier
+  # Never send outbound messages without orchestrator approval while
+  # write_approval is on (see config.yaml).
+  outbound_requires_approval: true

@@ -1,0 +1,36 @@
+# Social connector MCP server (Phase 3)
+# One connector covers LinkedIn + Instagram + cross-platform posting.
+# Choose ONE provider below; prefer one connector over per-platform integrations.
+
+version: 1
+
+provider: composio  # composio | postiz | blotato
+
+composio:
+  api_key_env: COMPOSIO_API_KEY
+  # OAuth for each platform happens during `hermes` MCP onboarding (Phase 3).
+  connected_accounts:
+    - linkedin
+    - instagram
+
+# postiz:
+#   base_url: https://your-postiz-host
+#   api_key_env: POSTIZ_API_KEY
+
+# blotato:
+#   api_key_env: BLOTATO_API_KEY
+
+scopes:
+  linkedin:
+    - profile.read
+    - posts.write_draft   # draft first; publish goes through write_approval
+  instagram:
+    - profile.read
+    - media.write_draft
+
+behavior:
+  # Guardrails (mirror the roadmap: read-then-draft before any real outreach)
+  allow_read: true
+  allow_draft: true
+  allow_publish: false   # flip in Phase 7 at the earliest, deliberately
+  renewal_notes: mcp_servers/README.md

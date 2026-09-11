@@ -1,0 +1,42 @@
+# Model routing — which model powers which skill/toolset (Phase 5)
+# One line `reason` per choice, per the roadmap. Models are free-tier picks from
+# the registered providers in config.yaml.
+#
+# Selection rule of thumb:
+#   high volume + low judgment  → fast/cheap model
+#   judgment-heavy + customer-facing → stronger model
+# Never route customer-facing publishing to a model that hasn't passed Phase 6.
+
+version: 1
+
+routing:
+  lead-qualifier:
+    model: openrouter/<fast-cheap-free-model>       # TODO Phase 5
+    reason: >-
+      High-volume triage of inbound messages; low-judgment classification
+      (human-reply vs automated) so speed and cost dominate.
+
+  content-drafter:
+    model: openrouter/<strong-free-model>           # TODO Phase 5
+    reason: >-
+      Judgment-heavy, customer-facing copy for LinkedIn/Instagram; drafts only,
+      never auto-publishes — quality dominates over latency.
+
+  project-builder:
+    model: openrouter/<strong-free-model>           # TODO Phase 5
+    reason: >-
+      Multi-step scaffolding and code generation; needs long context (>= 64k)
+      and strong tool-use, not speed.
+
+  orchestrator:
+    model: openrouter/free-model-with-64k-context   # = config.yaml default_model
+    reason: >-
+      Coordinates departments and holds shared memory; needs the largest
+      context window available for cross-channel conversation continuity.
+
+# Fallback when a routed model is rate-limited or down.
+fallback:
+  model: openrouter/<second-fast-cheap-free-model>  # TODO Phase 5
+  reason: >-
+    Keeps triage alive during provider rate limits; degrade quality before
+    dropping availability.

@@ -1,0 +1,19 @@
+# Secrets — never commit
+.env
+.env.*
+*.key
+*.token
+credentials/
+
+# Hermes live state that must never land in the repo
+pending/
+sessions/
+gateways/*/session/
+node_modules/
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/

@@ -1,0 +1,42 @@
+# Hermes Agent — core configuration (template)
+# This file mirrors ~/.hermes/config.yaml on the VPS.
+# Commit secrets-free values only — API keys live in the server-side .env /
+# hermes secrets store, referenced here by name, never inline.
+#
+# After editing on the server, sync back into this repo and commit the diff.
+
+version: 1
+
+agent:
+  name: agent-city
+  # Master gate: skills must be approved before writing while the system is
+  # still being validated (Phases 2–6). Flip to false in Phase 7 once behavior
+  # is trusted — or keep true for anything customer-facing.
+  write_approval: true
+
+  behavior:
+    # Identify contacts across channels via shared memory (ADR-001 §Decision 1)
+    memory: shared
+    # Keep drafts customer-facing-visible before publish
+    draft_first: true
+
+# Default model — needs a >= 64,000-token context window.
+# Registered via `hermes setup`; key stored server-side, referenced by name.
+providers:
+  openrouter:
+    enabled: true
+    api_key_env: OPENROUTER_API_KEY
+  # nous:
+  #   enabled: true
+  #   api_key_env: NOUS_PORTAL_API_KEY
+
+default_model: openrouter/free-model-with-64k-context  # TODO: pick after Phase 1
+
+# Model-to-department routing lives in model-routing.yaml (same directory).
+
+gateways:
+  whatsapp:
+    config: gateways/whatsapp.yaml
+
+mcp_servers:
+  - mcp_servers/social-connector.yaml
