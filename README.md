@@ -51,7 +51,8 @@ agent-city/
 ├── docs/                  # ADR, requirements, roadmap
 ├── hermes-config/         # mirrors ~/.hermes on the server
 ├── skills/                # mirrors ~/.hermes/skills on the server
-├── scripts/               # install / backup / healthcheck
+├── scripts/               # install / backup / healthcheck / sync / fixture checks
+├── tests/                 # Phase 6 fixtures (lead-qualifier triage set)
 ├── .env.example           # template for API keys (never commit the real .env)
 └── .gitignore
 ```
@@ -63,6 +64,8 @@ agent-city/
   human reply.
 - Backups are not optional: `scripts/backup.sh` git-commits the Hermes data dir
   on a schedule.
+- Deploy deliberately: `scripts/sync-config.sh diff` first, then `push`/`pull` —
+  live state (sessions, pending, credentials) never syncs.
 
 ## Documents
 

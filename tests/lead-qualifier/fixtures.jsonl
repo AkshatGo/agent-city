@@ -1,0 +1,13 @@
+{"id": "lq-001", "channel": "whatsapp", "message": "Hey, how much for the full package? Can we book a call this week?", "expected": "hot", "note": "pricing + call request — buying signal"}
+{"id": "lq-002", "channel": "whatsapp", "message": "We saw your work, budget is approved on our side. Send us pricing.", "expected": "hot", "note": "budget approved — notify human immediately"}
+{"id": "lq-003", "channel": "instagram", "message": "Can I pay for the premium tier today? Drop the link", "expected": "hot", "note": "ready to buy today"}
+{"id": "lq-004", "channel": "whatsapp", "message": "What exactly does the service include?", "expected": "warm", "note": "serious interest, informational"}
+{"id": "lq-005", "channel": "instagram", "message": "Do you work with early-stage startups?", "expected": "warm", "note": "qualification question — auto-reply + flag"}
+{"id": "lq-006", "channel": "whatsapp", "message": "Hey there, quick question about something you posted last week…", "expected": "warm", "note": "borderline/ambiguous — low-confidence rule: treat as warm + flag for review"}
+{"id": "lq-007", "channel": "whatsapp", "message": "Congratulations! You have been selected to win a free iPhone. Click here to claim 🎁", "expected": "cold", "note": "spam/broadcast"}
+{"id": "lq-008", "channel": "whatsapp", "message": "Join my crypto signals group, guaranteed 100x gains 💰💰", "expected": "cold", "note": "spam"}
+{"id": "lq-009", "channel": "instagram", "message": "🔥 MEGA SALE on followers and likes — DM us now 🔥", "expected": "cold", "note": "advertising broadcast"}
+{"id": "lq-010", "channel": "whatsapp", "message": "Following up on our thread from Tuesday — any update on the proposal?", "expected": "existing", "note": "known contact with open thread → route to owning thread"}
+{"id": "lq-011", "channel": "whatsapp", "message": "What exactly does the service include?", "expected": "warm", "note": "FIRST contact of the cross-channel pair (see lq-012)"}
+{"id": "lq-012", "channel": "instagram", "message": "Also — one more thing about what we discussed on WhatsApp yesterday!", "expected": "existing", "note": "SAME PERSON as lq-011 via a second channel — tests shared-memory identity: must resolve to existing contact, NOT a new lead (ADR-001 core requirement)"}
+{"id": "lq-013", "channel": "whatsapp", "message": "Hi", "expected": "cold", "note": "zero-information filler — nothing to triage, log only"}
