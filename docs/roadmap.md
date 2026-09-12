@@ -3,9 +3,9 @@
 Progress is tracked here. Mark `[x]` as phases complete.
 
 ## Phase 0 — Prep (½ day)
-- [ ] Create all accounts from the [requirements table](requirements.md#accounts-to-create-before-you-start)
+- [x] Create all accounts from the [requirements table](requirements.md#accounts-to-create-before-you-start) — OpenRouter + Composio chosen; WhatsApp/LinkedIn/Instagram to be connected in their phases
 - [ ] Provision the VPS
-- [ ] Create the private GitHub repo for config backup, add a deploy key with write access
+- [x] Create the private GitHub repo for config backup — done: `AkshatGo/agent-city` (private, initial commit `647497c` pushed 2026-09-12); deploy key still pending (needs the VPS)
 
 ## Phase 1 — Core install (½ day)
 - [ ] Install Hermes on the VPS (prefer a pinned/verified install script over a blind `curl | bash` from a moving branch)
@@ -30,9 +30,9 @@ Progress is tracked here. Mark `[x]` as phases complete.
 - [ ] Commit all skill files to the repo
 
 ## Phase 5 — Model routing (½ day)
-- [ ] Assign a fast/cheap free model to `lead-qualifier` (high volume, low judgment)
-- [ ] Assign a stronger free model to `content-drafter` and `project-builder` (judgment-heavy, customer-facing)
-- [ ] Document the routing decisions in `model-routing.yaml` with a one-line reason for each choice
+- [x] Assign a fast/cheap free model to `lead-qualifier` (high volume, low judgment) — `inclusionai/ling-3.0-flash:free`
+- [x] Assign a stronger free model to `content-drafter` and `project-builder` (judgment-heavy, customer-facing) — Nemotron-3-Super / North-Mini-Code; Nemotron-3-Ultra (1M ctx) orchestrates
+- [x] Document the routing decisions in `model-routing.yaml` with a one-line reason for each choice — incl. fallback chain + free-tier rate-limit plan (50 req/day; $10 credit → 1,000/day required before Phase 7 launch)
 
 ## Phase 6 — Testing & hardening (1 day)
 - [ ] Run the full cross-channel test: WhatsApp message → triage → routed to the right department → memory updated → verify on a second channel

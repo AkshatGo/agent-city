@@ -1,42 +1,79 @@
 # Model routing — which model powers which skill/toolset (Phase 5)
-# One line `reason` per choice, per the roadmap. Models are free-tier picks from
-# the registered providers in config.yaml.
-#
-# Selection rule of thumb:
-#   high volume + low judgment  → fast/cheap model
+# Picks locked 2026-09-12 from OpenRouter's live free catalog (14 `:free`
+# models, 128K–1M context). Selection rule of thumb:
+#   high volume + low judgment       → fast/cheap model
 #   judgment-heavy + customer-facing → stronger model
 # Never route customer-facing publishing to a model that hasn't passed Phase 6.
+#
+# ⚠ OPERATIONAL REALITIES (verified 2026-09-12):
+#   1. The free catalog CHURNS — the entire free Meta Llama and Qwen tiers were
+#      delisted in Aug 2026; 8 endpoints disappeared in ~2 weeks. Never
+#      hard-wire a recurring job to one :free endpoint without a fallback.
+#      Re-check https://openrouter.ai/collections/free-models each phase.
+#   2. Rate limits: free accounts get 50 requests/day (20 req/min). A one-time
+#      $10 credit purchase unlocks 1,000 req/day — REQUIRED before Phase 7
+#      launch if WhatsApp volume is real. See rate_limits below.
 
 version: 1
 
 routing:
-  lead-qualifier:
-    model: openrouter/<fast-cheap-free-model>       # TODO Phase 5
-    reason: >-
-      High-volume triage of inbound messages; low-judgment classification
-      (human-reply vs automated) so speed and cost dominate.
-
-  content-drafter:
-    model: openrouter/<strong-free-model>           # TODO Phase 5
-    reason: >-
-      Judgment-heavy, customer-facing copy for LinkedIn/Instagram; drafts only,
-      never auto-publishes — quality dominates over latency.
-
-  project-builder:
-    model: openrouter/<strong-free-model>           # TODO Phase 5
-    reason: >-
-      Multi-step scaffolding and code generation; needs long context (>= 64k)
-      and strong tool-use, not speed.
-
   orchestrator:
-    model: openrouter/free-model-with-64k-context   # = config.yaml default_model
+    model: nvidia/nemotron-3-ultra-550b-a55b:free
+    context_window: 1M
     reason: >-
       Coordinates departments and holds shared memory; needs the largest
-      context window available for cross-channel conversation continuity.
+      context window on the free tier (1M) for cross-channel conversation
+      continuity — a WhatsApp thread continued on Instagram must resolve.
 
-# Fallback when a routed model is rate-limited or down.
+  lead-qualifier:
+    model: inclusionai/ling-3.0-flash:free
+    context_window: 262k
+    reason: >-
+      High-volume triage of inbound messages; low-judgment classification
+      (human-reply vs automated). Ling-3.0-flash is the fastest general
+      instruction model on the free tier — speed and cost dominate.
+
+  content-drafter:
+    model: nvidia/nemotron-3-super-120b-a12b:free
+    context_window: 262k
+    reason: >-
+      Judgment-heavy, customer-facing LinkedIn/Instagram copy; drafts only,
+      never auto-publishes. Nemotron-3-Super is the strongest general free
+      model — quality dominates over latency.
+
+  project-builder:
+    model: cohere/north-mini-code:free
+    context_window: 256k
+    reason: >-
+      Multi-step scaffolding and code generation; North-Mini-Code is the
+      free tier's code-gen/tool-use specialist, sized well under the 64k
+      minimum. Swap to Nemotron-3-Super if it underperforms in Phase 6
+      tests (that's the documented alternative).
+
+# Fallback chain when a routed model is rate-limited or delisted.
+# Try in order; the final entry is OpenRouter's free router, which picks any
+# available free model — acceptable for triage, NOT for customer-facing sends.
 fallback:
-  model: openrouter/<second-fast-cheap-free-model>  # TODO Phase 5
-  reason: >-
-    Keeps triage alive during provider rate limits; degrade quality before
-    dropping availability.
+  chain:
+    - model: nvidia/nemotron-3-nano-30b-a3b:free
+      reason: >-
+        Cheap, fast, rarely saturated — keeps triage alive during provider
+        rate limits; degrade quality before dropping availability.
+    - model: openrouter/free
+      reason: >-
+        Last resort: dynamic router over whatever free models are up.
+        Random-model behavior is unacceptable for judgment-heavy departments,
+        so the orchestrator must hold outbound sends here rather than route
+        content-drafter through it.
+  on_total_failure: queue_and_alert   # hold work, fire healthcheck alert
+
+rate_limits:
+  free_account:
+    requests_per_day: 50
+    requests_per_minute: 20
+  with_10usd_credit:            # one-time purchase, not a subscription
+    requests_per_day: 1000
+  plan: >-
+    Stay free through Phases 0–6 (validation volume is low). Before Phase 7
+    launch, buy the $10 credit to lift the daily cap to 1,000 requests —
+    WhatsApp triage at volume will exceed 50/day immediately.

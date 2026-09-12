@@ -1,24 +1,42 @@
 # Social connector MCP server (Phase 3)
-# One connector covers LinkedIn + Instagram + cross-platform posting.
-# Choose ONE provider below; prefer one connector over per-platform integrations.
+# CHOICE LOCKED 2026-09-12: Composio (agent-native MCP bridge).
+# Why: free tier for validation, OAuth-managed connections for LinkedIn +
+# Instagram, and — decisively — granular, per-action allow/deny lists, which
+# is what makes the read-then-draft-never-publish guardrail enforceable at
+# the connector level rather than just by convention.
+#
+# Alternatives documented for later scaling:
+#   postiz  — self-hostable (AGPL-3.0), 28+ platforms, MCP with 9 tools + CLI.
+#             $0 license but you own Postgres/Redis/OAuth-token upkeep on the VPS.
+#   blotato — hosted-only, 20 channels for $29/mo, strong AI generation, but no
+#             free tier and generating an API key ends the trial immediately.
 
 version: 1
 
-provider: composio  # composio | postiz | blotato
+provider: composio
 
 composio:
   api_key_env: COMPOSIO_API_KEY
-  # OAuth for each platform happens during `hermes` MCP onboarding (Phase 3).
+  # OAuth for each platform happens during MCP onboarding (Phase 3).
   connected_accounts:
     - linkedin
     - instagram
-
-# postiz:
-#   base_url: https://your-postiz-host
-#   api_key_env: POSTIZ_API_KEY
-
-# blotato:
-#   api_key_env: BLOTATO_API_KEY
+  # Composio supports scoping the server to specific actions — this is the
+  # enforcement point for the roadmap's "read action + draft action, no
+  # publish" Phase 3 test plan.
+  action_allowlist:
+    linkedin:
+      - LINKEDIN_GET_PROFILE
+      - LINKEDIN_LIST_CONNECTIONS
+      - LINKEDIN_CREATE_POST_DRAFT
+      - LINKEDIN_GET_POST_DRAFT
+    instagram:
+      - INSTAGRAM_GET_PROFILE
+      - INSTAGRAM_GET_MEDIA
+      - INSTAGRAM_CREATE_POST_DRAFT
+  # Everything not listed above (including any publish/schedule/delete
+  # actions) is DENIED by default. Flip deliberately in Phase 7+ with a
+  # review of the provider's ToS stance on LinkedIn automation first.
 
 scopes:
   linkedin:
@@ -33,4 +51,6 @@ behavior:
   allow_read: true
   allow_draft: true
   allow_publish: false   # flip in Phase 7 at the earliest, deliberately
+  # Free-tier caveat: confirm current Composio limits (actions/month) before
+  # real outreach volume; record what you find in mcp_servers/README.md.
   renewal_notes: mcp_servers/README.md
