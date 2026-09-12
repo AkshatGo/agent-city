@@ -50,10 +50,10 @@ pending/
 node_modules/
 EOF
 
-"$GIT_ENV" add -A -f -- . ':(exclude).env' ':(exclude).env.*' ':(exclude)pending' ':(exclude)sessions' ':(exclude)credentials' 2>/dev/null ||
-    "$GIT_ENV" add -A
+"${GIT_ENV[@]}" add -A -f -- . ':(exclude).env' ':(exclude).env.*' ':(exclude)pending' ':(exclude)sessions' ':(exclude)credentials' 2>/dev/null ||
+    "${GIT_ENV[@]}" add -A
 
-if [[ -z "$("$GIT_ENV" status --porcelain 2>/dev/null || true)" ]]; then
+if [[ -z "$("${GIT_ENV[@]}" status --porcelain 2>/dev/null || true)" ]]; then
     log "No changes since last backup — nothing to commit"
     exit 0
 fi
@@ -64,16 +64,16 @@ export GIT_COMMITTER_NAME="$GIT_AUTHOR_NAME"
 export GIT_COMMITTER_EMAIL="$GIT_AUTHOR_EMAIL"
 
 COMMIT_MSG="hermes backup $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-"$GIT_ENV" commit --quiet -m "$COMMIT_MSG"
+"${GIT_ENV[@]}" commit --quiet -m "$COMMIT_MSG"
 log "Committed: $COMMIT_MSG"
 
 # --- 3. Push (optional) ---------------------------------------------------------
 if [[ -n "$BACKUP_REMOTE" ]]; then
-    if ! "$GIT_ENV" remote get-url origin >/dev/null 2>&1; then
-        "$GIT_ENV" remote add origin "$BACKUP_REMOTE"
+    if ! "${GIT_ENV[@]}" remote get-url origin >/dev/null 2>&1; then
+        "${GIT_ENV[@]}" remote add origin "$BACKUP_REMOTE"
     fi
     log "Pushing to $BACKUP_REMOTE"
-    "$GIT_ENV" push --quiet -u origin HEAD:main 2>/dev/null ||
+    "${GIT_ENV[@]}" push --quiet -u origin HEAD:main 2>/dev/null ||
         log "WARN: push failed (offline? deploy key missing?) — commit is safe locally"
 fi
 
